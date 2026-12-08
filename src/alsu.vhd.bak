@@ -1,0 +1,45 @@
+-- 16-bit ALSU: arithmetic, logic, SLT and shifts, with combinational flags Z N V C
+library ieee;
+use ieee.std_logic_1164.all;
+use ieee.numeric_std.all;
+
+entity alsu is
+  port (a, b : in  std_logic_vector(15 downto 0);
+        ctrl : in  std_logic_vector(3 downto 0);
+        y    : out std_logic_vector(15 downto 0);
+        z, n, v, c : out std_logic);
+end entity;
+
+architecture rtl of alsu is
+  signal sum17, diff17 : unsigned(16 downto 0);
+  signal sh_y, res     : std_logic_vector(15 downto 0);
+begin
+  su : entity work.shifter
+    port map (a => a, amt => b(3 downto 0), dir => ctrl(0), y => sh_y);
+
+  sum17  <= unsigned('0' & a) + unsigned('0' & b);
+  diff17 <= unsigned('0' & a) - unsigned('0' & b);
+
+  process (a, b, ctrl, sum17, diff17, sh_y)
+  begin
+    case ctrl is
+      when "0000" => res <= std_logic_vector(sum17(15 downto 0));
+      when "0001" => res <= std_logic_vector(diff17(15 downto 0));
+      when "0010" => res <= a and b;
+      when "0011" => res <= a or b;
+      when "0100" => res <= a xor b;
+      when "0101" =>
+        if signed(a) < signed(b) then res <= x"0001"; else res <= x"0000"; end if;
+      when "0110" | "0111" => res <= sh_y;
+      when others => res <= (others => '0');
+    end case;
+  end process;
+
+  y <= res;
+  z <= '1' when res = x"0000" else '0';
+  n <= res(15);
+  c <= sum17(16)  when ctrl = "0000" else
+       diff17(16) when ctrl = "0001" else '0';
+  v <= ((not (a(15) xor b(15))) and (a(15) xor res(15))) when ctrl = "0000" else
+       ((a(15) xor b(15)) and (a(15) xor res(15)))       when ctrl = "0001" else '0';
+end architecture;

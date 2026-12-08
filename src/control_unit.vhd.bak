@@ -1,0 +1,60 @@
+-- Hardwired control: unified decoder + concurrent branch / next-PC logic (no FSM)
+library ieee;
+use ieee.std_logic_1164.all;
+use work.isa_pkg.all;
+
+entity control_unit is
+  port (op    : in  std_logic_vector(3 downto 0);
+        funct : in  std_logic_vector(2 downto 0);
+        z, n, v : in std_logic;
+        reg_dst, alu_src, mem_to_reg : out std_logic_vector(1 downto 0);
+        reg_write, mem_read, mem_write, halt : out std_logic;
+        alu_ctrl : out std_logic_vector(3 downto 0);
+        pcsrc    : out std_logic_vector(1 downto 0);
+        br_taken, br_jmp_taken : out std_logic);
+end entity;
+
+architecture rtl of control_unit is
+  signal branch, jump : std_logic_vector(1 downto 0);
+  signal br_t         : std_logic;
+  signal pcsrc_i      : std_logic_vector(1 downto 0);
+begin
+  -- Main decoder
+  process (op, funct)
+  begin
+    reg_dst <= "00"; alu_src <= "00"; mem_to_reg <= "00";
+    reg_write <= '0'; mem_read <= '0'; mem_write <= '0'; halt <= '0';
+    alu_ctrl <= ALU_ADD; branch <= "00"; jump <= "00";
+
+    case op is
+      when OP_RTYPE => reg_dst <= "01"; reg_write <= '1'; alu_ctrl <= '0' & funct;
+      when OP_ADDI  => alu_src <= "01"; reg_write <= '1';
+      when OP_ANDI  => alu_src <= "10"; reg_write <= '1'; alu_ctrl <= ALU_AND;
+      when OP_ORI   => alu_src <= "10"; reg_write <= '1'; alu_ctrl <= ALU_OR;
+      when OP_LD    => alu_src <= "01"; mem_to_reg <= "01"; reg_write <= '1'; mem_read <= '1';
+      when OP_ST    => alu_src <= "01"; mem_write <= '1';
+      when OP_BEQ   => alu_ctrl <= ALU_SUB; branch <= "01";
+      when OP_BNE   => alu_ctrl <= ALU_SUB; branch <= "10";
+      when OP_BLT   => alu_ctrl <= ALU_SUB; branch <= "11";
+      when OP_JMP   => jump <= "01";
+      when OP_JAL   => reg_dst <= "10"; mem_to_reg <= "10"; reg_write <= '1'; jump <= "01";
+      when OP_JR    => jump <= "10";
+      when OP_HLT   => halt <= '1';
+      when others   => null;                    -- unused opcodes act as NOP
+    end case;
+  end process;
+
+  -- Branch decision and next-PC steering
+  br_t <= '1' when (branch = "01" and z = '1') or
+                   (branch = "10" and z = '0') or
+                   (branch = "11" and (n xor v) = '1') else '0';
+
+  pcsrc_i <= "11" when jump = "10" else
+             "10" when jump = "01" else
+             "01" when br_t = '1'  else
+             "00";
+
+  pcsrc         <= pcsrc_i;
+  br_taken      <= br_t;
+  br_jmp_taken  <= '1' when pcsrc_i /= "00" else '0';
+end architecture;

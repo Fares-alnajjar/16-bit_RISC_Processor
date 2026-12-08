@@ -1,0 +1,26 @@
+
+# Quartus generated files
+db/
+incremental_db/
+output_files/
+greybox_tmp/
+
+# Quartus temporary files
+*.qws
+*.jdi
+*.smsg
+
+# FPGA programming files
+*.sof
+*.pof
+*.rbf
+*.jic
+
+# ModelSim / Questa generated files
+transcript
+vsim.wlf
+work/
+
+# Windows files
+Thumbs.db
+.DS_Store
