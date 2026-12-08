@@ -1,0 +1,5 @@
+|cpu
+clk => ~NO_FANOUT~
+halted <= comb.DB_MAX_OUTPUT_PORT_TYPE
+
+
