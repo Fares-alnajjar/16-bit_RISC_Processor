@@ -19,3 +19,14 @@ work/
 
 Thumbs.db
 .DS_Store
+# ModelSim / Questa generated files
+simulation/qsim/work/
+simulation/qsim/*.vcd
+simulation/qsim/*.wlf
+simulation/qsim/transcript
+simulation/qsim/*.vo
+simulation/qsim/*.xrf
+simulation/qsim/*.sft
+
+# Quartus workspace
+*.qws
