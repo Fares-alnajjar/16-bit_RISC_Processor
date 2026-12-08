@@ -1,26 +1,26 @@
-
-# Quartus generated files
+# Quartus generated folders
 db/
 incremental_db/
 output_files/
 greybox_tmp/
 
-# Quartus temporary files
+# Backup and temporary files
+*.bak
 *.qws
-*.jdi
-*.smsg
+*.tmp
+*.log
 
-# FPGA programming files
+# Simulation generated files
+transcript
+vsim.wlf
+work/
+
+# FPGA generated programming files
 *.sof
 *.pof
 *.rbf
 *.jic
 
-# ModelSim / Questa generated files
-transcript
-vsim.wlf
-work/
-
-# Windows files
+# OS
 Thumbs.db
 .DS_Store
