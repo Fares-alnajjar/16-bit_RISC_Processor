@@ -1,4 +1,3 @@
--- Data memory, 64 x 16, asynchronous read, synchronous write
 library ieee;
 use ieee.std_logic_1164.all;
 use ieee.numeric_std.all;
@@ -14,4 +13,36 @@ port(
 );
 
 end dmem;
+
+architecture behavioral of dmem is
+	type RAM_array is array (0 to 63) of std_logic_vector(15 downto 0) ;
+	signal RAM : RAM_array := (others => (others => '0'));
+
+	
+	
+	
+begin 
+	read_data_from_Ram <= RAM(to_integer(unsigned(address_alu(5 downto 0)))) when memory_read = '1'
+                        else (others => '0');
+	
+	
+
+process(clk)
+  begin
+    if rising_edge(clk) then
+      if memory_write = '1' then
+        RAM(to_integer(unsigned(address_alu(5 downto 0)))) <= write_data;
+      end if;
+    end if;
+  end process;
+
+end architecture behavioral;
+
+
+
+
+
+
+
+
 
