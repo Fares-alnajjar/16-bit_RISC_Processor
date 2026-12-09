@@ -19,4 +19,27 @@ port(
 
 end regfile;
 
+architecture behavioral of regfile is
+	type register_array is array (0 to 7) of std_logic_vector(15 downto 0);
+	signal registers : register_array := (others => (others => '0'));
+begin
+  read_data1 <= (others => '0') when read_addr1 = "000" else
+                registers(to_integer(unsigned(read_addr1)));
+
+  read_data2 <= (others => '0') when read_addr2 = "000" else
+                registers(to_integer(unsigned(read_addr2)));
+					 
+	process(clk, reset_register)
+  begin
+    if reset_register = '1' then
+      registers <= (others => (others => '0'));
+    elsif rising_edge(clk) then
+      if (register_write = '1') and (write_address /= "000") then
+        registers(to_integer(unsigned(write_address))) <= write_data;
+      end if;
+    end if;
+  end process;
+
+end architecture behavioral;
+
 
