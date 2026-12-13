@@ -5,6 +5,7 @@ use ieee.numeric_std.all;
 entity dmem is 
 port(
 	clk : in std_logic;
+	step_en : in std_logic;
 	address_alu : in std_logic_vector(5 downto 0);
 	write_data : in std_logic_vector(15 downto 0);
 	memory_write : in std_logic;
@@ -30,7 +31,7 @@ begin
 process(clk)
   begin
     if rising_edge(clk) then
-      if memory_write = '1' then
+      if (step_en = '1') and (memory_write = '1') then
         RAM(to_integer(unsigned(address_alu))) <= write_data;
       end if;
     end if;

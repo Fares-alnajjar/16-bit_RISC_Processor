@@ -109,7 +109,7 @@ begin
   dm : entity work.dmem
     port map (
 	           clk => clk,
-	           --step_en => step_en, 
+	           step_en => step_en, 
 	           memory_read => mem_read,
 	           memory_write => mem_write,
               address_alu => alu_y(5 downto 0), 
