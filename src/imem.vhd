@@ -6,7 +6,7 @@ use work.isa_pkg.all;
 
 entity imem is
 port(
-	Pc_address : in std_logic_vector (15 downto 0);
+	Pc_address : in std_logic_vector (5 downto 0);
 	Instruction_code : out std_logic_vector (15 downto 0)
 
 );
@@ -32,7 +32,7 @@ architecture behavioral of imem is
 	
 begin
 	
-	Instruction_code <= ROM(to_integer(unsigned(Pc_address(5 downto 0))));
+	Instruction_code <= ROM(to_integer(unsigned(Pc_address)));
 
 end architecture behavioral;
 

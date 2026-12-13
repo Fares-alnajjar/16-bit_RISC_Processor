@@ -5,7 +5,7 @@ use ieee.numeric_std.all;
 entity dmem is 
 port(
 	clk : in std_logic;
-	address_alu : in std_logic_vector(15 downto 0);
+	address_alu : in std_logic_vector(5 downto 0);
 	write_data : in std_logic_vector(15 downto 0);
 	memory_write : in std_logic;
 	memory_read : in std_logic;
@@ -22,7 +22,7 @@ architecture behavioral of dmem is
 	
 	
 begin 
-	read_data_from_Ram <= RAM(to_integer(unsigned(address_alu(5 downto 0)))) when memory_read = '1'
+	read_data_from_Ram <= RAM(to_integer(unsigned(address_alu))) when memory_read = '1'
                         else (others => '0');
 	
 	
@@ -31,7 +31,7 @@ process(clk)
   begin
     if rising_edge(clk) then
       if memory_write = '1' then
-        RAM(to_integer(unsigned(address_alu(5 downto 0)))) <= write_data;
+        RAM(to_integer(unsigned(address_alu))) <= write_data;
       end if;
     end if;
   end process;
