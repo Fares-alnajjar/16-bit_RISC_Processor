@@ -8,7 +8,9 @@ entity risc16_cpu is
         dbg_sel : in  std_logic_vector(2 downto 0); -- selecting the register 
         dbg_pc  : out std_logic_vector(7 downto 0); -- showing the pc
         dbg_reg : out std_logic_vector(15 downto 0); -- showing the reg contenet 
-        halted  : out std_logic); -- ending program
+        halted  : out std_logic;
+		  dbg_flags : out std_logic_vector(3 downto 0) -- Z N V C flags 
+		 ); -- ending program
 end entity;
 
 architecture rtl of risc16_cpu is
@@ -74,17 +76,17 @@ begin
 
   rf : entity work.regfile
     port map (clk => clk,
-	           step_en => step_en,--reg file? --	Enables register operations
+	           step_en => step_en,--	Enables register operations
 	           register_write  => reg_write, 
-	           halt => halt,--reg file?
+	           halt => halt,
               read_address1 => instr(11 downto 9), 
 				  read_address2 => instr(8 downto 6),
 				  write_address => wa, 
 				  write_data => wb_data,
               read_data1 => rd1, 
 				  read_data2 => rd2,
-				  dbg_addr => dbg_sel,--reg file?
-				  dbg_data => dbg_reg); --reg file?
+				  dbg_addr => dbg_sel,
+				  dbg_data => dbg_reg); 
 
   --  ALSU; MUX 2 = ALUSrc
   sext <= std_logic_vector(resize(signed(instr(5 downto 0)), 16));
@@ -107,10 +109,10 @@ begin
   dm : entity work.dmem
     port map (
 	           clk => clk,
-	           step_en => step_en, -- dmem file?
+	           --step_en => step_en, 
 	           memory_read => mem_read,
 	           memory_write => mem_write,
-              addr => alu_y(5 downto 0), -- dmem file? 5 bits not 15? (just need explain)
+              address_alu => alu_y(5 downto 0), 
 				  write_data => rd2,
 				  read_data_from_Ram => dmem_rd);
 
@@ -121,4 +123,5 @@ begin
                 -- x"00" represent 8 zeros in hexa -> 8 zeros + 8 pc bits = 16 in reg 7
   dbg_pc <= pc;
   halted <= halt;
+  dbg_flags <= z & n & v & c;
 end architecture;
