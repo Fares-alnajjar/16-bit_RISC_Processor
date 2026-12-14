@@ -58,6 +58,7 @@ set_global_assignment -name VHDL_FILE src/debounce.vhd
 set_global_assignment -name VHDL_FILE src/control_unit.vhd
 set_global_assignment -name VHDL_FILE src/alsu.vhd
 set_global_assignment -name VHDL_FILE src/isa_pkg.vhd
+set_global_assignment -name SDC_FILE constraints/risc16_top.sdc
 set_global_assignment -name STRATIX_DEVICE_IO_STANDARD "2.5 V"
 set_global_assignment -name EDA_SIMULATION_TOOL "ModelSim-Altera (Verilog)"
 set_global_assignment -name EDA_OUTPUT_DATA_FORMAT "VERILOG HDL" -section_id eda_simulation
