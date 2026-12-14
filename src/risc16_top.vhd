@@ -2,7 +2,12 @@ library ieee;
 use ieee.std_logic_1164.all;
 use ieee.numeric_std.all;
 
+
+
 entity risc16_top is
+    generic (
+        BTN_ACTIVE_LOW : boolean := true
+    );
     port(
         CLK_50 : in std_logic;
         btn : in std_logic_vector(3 downto 0);
@@ -27,11 +32,13 @@ architecture rtl of risc16_top is
     signal reg_v : std_logic_vector(15 downto 0);
     signal flags_v : std_logic_vector(3 downto 0);
     signal d3, d2, d1, d0 : std_logic_vector(4 downto 0);
+    signal btn_act : std_logic_vector(3 downto 0);
 begin
-    db0 : entity work.debounce port map (CLK => CLK_50, din => btn(0), dout => b_d(0));
-    db1 : entity work.debounce port map (CLK => CLK_50, din => btn(1), dout => b_d(1));
-    db2 : entity work.debounce port map (CLK => CLK_50, din => btn(2), dout => b_d(2));
-    db3 : entity work.debounce port map (CLK => CLK_50, din => btn(3), dout => b_d(3));
+    btn_act <= (not btn) when BTN_ACTIVE_LOW else btn;
+    db0 : entity work.debounce port map (CLK => CLK_50, din => btn_act(0), dout => b_d(0));
+    db1 : entity work.debounce port map (CLK => CLK_50, din => btn_act(1), dout => b_d(1));
+    db2 : entity work.debounce port map (CLK => CLK_50, din => btn_act(2), dout => b_d(2));
+    db3 : entity work.debounce port map (CLK => CLK_50, din => btn_act(3), dout => b_d(3));
     rst <= b_d(0) and b_d(3);
     b_p <= b_d and (not b_q);
     step_en <= b_p(0) and (not b_d(3));
