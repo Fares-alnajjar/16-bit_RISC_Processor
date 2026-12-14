@@ -77,6 +77,7 @@ begin
   rf : entity work.regfile
     port map (clk => clk,
 	           step_en => step_en,--	Enables register operations
+             reset_register => rst,
 	           register_write  => reg_write, 
 	           halt => halt,
               read_address1 => instr(11 downto 9), 
