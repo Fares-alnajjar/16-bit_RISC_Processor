@@ -19,14 +19,15 @@ architecture behavioral of imem is
 	
 	constant Rom : Rom_array :=(
 	0 => enc_i(OP_ADDI , 0 , 1 , 30),
-	1 => enc_i(OP_ADDI , 0 , 2 , 50),
-	2 => enc_r(1 , 2 , 3 , F_ADD),
-	3 => enc_i(OP_ST , 0 , 3 , 6),
-	4 => enc_i(OP_LD, 0, 4, 6),
+	1 => enc_i(OP_ADDI , 0 , 2 , 25),
+	2 => enc_i(OP_ADDI , 2 , 2 , 25),
+	3 => enc_r(1 , 2 , 3 , F_ADD),
+	4 => enc_i(OP_ST , 0 , 3 , 6),
+	5 => enc_i(OP_LD, 0, 4, 6),
+	6 => OP_HLT & x"000", 
 	others => (others => '0')
 	
 	);
-	
 	
 	
 	
