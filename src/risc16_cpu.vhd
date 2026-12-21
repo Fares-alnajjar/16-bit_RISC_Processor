@@ -21,6 +21,7 @@ architecture rtl of risc16_cpu is
   signal alu_ctrl : std_logic_vector(3 downto 0); -- signals from control unit that opertaes the ALU
   signal reg_write, mem_read, mem_write, halt : std_logic; --
   signal z, n, v, c : std_logic; -- flags
+  signal flags_reg : std_logic_vector(3 downto 0) := (others=>'0') -- initialize sync flags with zero
 begin
   --  PC and next-PC logic
   pc_plus1  <= std_logic_vector(unsigned(pc) + 1);
@@ -36,8 +37,10 @@ begin
     if rising_edge(clk) then
       if rst = '1' then
         pc <= (others => '0');
+		flags_reg <= (others => '0');-- reset flags also
       elsif step_en = '1' and halt = '0' then
         pc <= next_pc;
+	   flags_reg <= z &n &v &c; -- making flags sync
       end if;
     end if;
   end process;
@@ -124,5 +127,6 @@ begin
                 -- x"00" represent 8 zeros in hexa -> 8 zeros + 8 pc bits = 16 in reg 7
   dbg_pc <= pc;
   halted <= halt;
-  dbg_flags <= z & n & v & c;
+ -- dbg_flags <= z & n & v & c;
+  dbg_flags <= flags_reg;
 end architecture;
