@@ -21,7 +21,7 @@ architecture rtl of risc16_cpu is
   signal alu_ctrl : std_logic_vector(3 downto 0); -- signals from control unit that opertaes the ALU
   signal reg_write, mem_read, mem_write, halt : std_logic; --
   signal z, n, v, c : std_logic; -- flags
-  signal flags_reg : std_logic_vector(3 downto 0) := (others=>'0') -- initialize sync flags with zero
+  signal flags_reg : std_logic_vector(3 downto 0) := (others=>'0'); -- initialize sync flags with zero
 begin
   --  PC and next-PC logic
   pc_plus1  <= std_logic_vector(unsigned(pc) + 1);
